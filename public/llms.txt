@@ -12,7 +12,7 @@
 - [指标速查表](https://rich.jkgeekjk.xyz/#indicator-bands): 6 项指标 × 5 档阈值、含义与仪表盘操作提示（如 VIX 30-50 为恐慌区间）
 - [各指标怎么读](https://rich.jkgeekjk.xyz/#how-to-read): 波动率/动量/情绪合成/股债性价比四族，顺势还是反向
 - [常见问题](https://rich.jkgeekjk.xyz/#faq): VIX 多少算恐慌、恐惧贪婪指数 40 代表什么等 6 问
-- [数据口径与来源](https://rich.jkgeekjk.xyz/#sources): Cboe（VIX/VXN 延迟报价）、CNN Fear & Greed、Yahoo Finance、US Treasury、好买基金
+- [数据口径与来源](https://rich.jkgeekjk.xyz/#sources): Yahoo Finance（含 Cboe VIX/VXN 指数延迟报价）、CNN Fear & Greed、US Treasury、好买基金
 
 ## 归属
 

@@ -262,7 +262,7 @@
           <dt>这些指标是顺势还是反向？</dt>
           <dd>波动率（VIX/VXN）与恐惧贪婪指数主要作反向参考；RSI 属动量指标，中段顺势、两端反向；A股股债性价比是估值指标，不用于判断短期方向。</dd>
           <dt>数据多久更新一次？</dt>
-          <dd>页面加载时拉取一次，之后每 5 分钟自动刷新。VIX 与 VXN 为 Cboe 延迟报价，A股股债性价比为日更。</dd>
+          <dd>页面加载时拉取一次，之后每 5 分钟自动刷新。VIX 与 VXN 为延迟报价（Cboe 指数，经 Yahoo Finance 获取），A股股债性价比为日更。</dd>
           <dt>可以直接把这些读数当买卖信号吗？</dt>
           <dd>不可以。它们是投资前的结构化检查项，用来避免在情绪极端时做出与计划相反的动作，不构成投资建议。</dd>
         </dl>
@@ -270,7 +270,7 @@
         <h2 id="sources">数据口径与来源</h2>
         <p>本页所有读数均来自公开数据源，Rich 只做汇总与分档，不对原始数据做任何调整：</p>
         <ul class="source-list">
-          <li><a href="https://www.cboe.com/tradable_products/vix/" target="_blank" rel="noopener">Cboe — VIX 与 VXN 官方页</a>（波动率，延迟报价）</li>
+          <li><a href="https://www.cboe.com/tradable_products/vix/" target="_blank" rel="noopener">Cboe — VIX 与 VXN 官方页</a>（波动率指数编制方；报价经 Yahoo Finance 获取，延迟）</li>
           <li><a href="https://www.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">CNN Business — Fear &amp; Greed Index</a>（恐惧与贪婪指数）</li>
           <li><a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics" target="_blank" rel="noopener">U.S. Department of the Treasury — 利率数据</a>（十年期美债收益率）</li>
           <li><a href="https://data.howbuy.com/" target="_blank" rel="noopener">好买基金研究中心</a>（沪深300 股债性价比）</li>
@@ -330,7 +330,7 @@
               "name": "数据多久更新一次？",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "页面加载时拉取一次，之后每 5 分钟自动刷新。VIX 与 VXN 为 Cboe 延迟报价，A股股债性价比为日更。"
+                "text": "页面加载时拉取一次，之后每 5 分钟自动刷新。VIX 与 VXN 为延迟报价（Cboe 指数，经 Yahoo Finance 获取），A股股债性价比为日更。"
               }
             },
             {

@@ -337,8 +337,8 @@ async function refreshSentimentSnapshot(chartPeriod, diskCached) {
     fetchYahooMarketQuote("^GSPC", chartPeriod).catch((error) => failedValue(failures, "S&P 500", error)),
     fetchYahooMarketQuote("^NDX", chartPeriod).catch((error) => failedValue(failures, "NASDAQ 100", error)),
     fetchYahooMarketQuote("GC=F", chartPeriod).catch((error) => failedValue(failures, "XAU/USD", error)),
-    fetchCboeQuote("_VIX").catch((error) => failedValue(failures, "VIX", error)),
-    fetchCboeQuote("_VXN").catch((error) => failedValue(failures, "VXN", error)),
+    fetchYahooVolatilityQuote("^VIX").catch((error) => failedValue(failures, "VIX", error)),
+    fetchYahooVolatilityQuote("^VXN").catch((error) => failedValue(failures, "VXN", error)),
     fetchTreasury10Year(chartPeriod).catch((error) => failedValue(failures, "10Y Treasury", error)),
     fetchCnnFearGreed().catch((error) => failedValue(failures, "CNN Fear & Greed", error)),
     fetchYahooRsi("SPY").catch((error) => failedValue(failures, "S&P RSI", error)),
@@ -381,7 +381,6 @@ async function refreshSentimentSnapshot(chartPeriod, diskCached) {
     },
     sources: [
       "Yahoo Finance",
-      "Cboe delayed quotes",
       "US Treasury",
       "CNN Fear & Greed",
       "History of Market",
@@ -743,26 +742,26 @@ function buildAshareStrategyItem(value) {
   };
 }
 
-async function fetchCboeQuote(symbol) {
-  const response = await fetchWithTimeout(`https://cdn.cboe.com/api/global/delayed_quotes/quotes/${symbol}.json`, {
-    timeoutMs: quoteRequestTimeoutMs
-  });
-  if (!response.ok) throw new Error(`${symbol} Cboe returned ${response.status}`);
-  const payload = await response.json();
-  const data = payload.data;
-  if (!data || typeof data.current_price !== "number") throw new Error(`${symbol} returned no quote`);
+// VIX / VXN 报价。原先直连 Cboe 延迟报价接口，该接口迁到 cdn-api.cboe.com 后被 Cloudflare 拦截（403），
+// 改用 Yahoo Finance 日线：最近一根收盘为现值，与前一根收盘比较得到涨跌。
+async function fetchYahooVolatilityQuote(symbol) {
+  const points = (await fetchYahooDailySeries(symbol, "1mo")).filter((point) => Number.isFinite(point.value));
+  if (points.length < 2) throw new Error(`${symbol} Yahoo returned insufficient data`);
+  const price = points.at(-1).value;
+  const previous = points.at(-2).value;
+  const change = price - previous;
   return {
-    symbol: data.symbol,
-    price: data.current_price,
-    change: numberOrNull(data.price_change) ?? 0,
-    changePercent: numberOrNull(data.price_change_percent) ?? 0,
-    open: numberOrNull(data.open),
-    high: numberOrNull(data.high),
-    low: numberOrNull(data.low),
-    updatedAt: data.last_trade_time || payload.timestamp,
-    source: "Cboe delayed quotes",
+    symbol,
+    price,
+    change,
+    changePercent: previous ? (change / previous) * 100 : 0,
+    open: previous,
+    high: Math.max(price, previous),
+    low: Math.min(price, previous),
+    updatedAt: points.at(-1).time,
+    source: "Yahoo Finance",
     isLive: true,
-    series: buildQuoteSeries(data.open, data.low, data.high, data.current_price)
+    series: points.map((point) => point.value)
   };
 }
 

@@ -48,6 +48,9 @@ const DXY_CLOSES = series(98, 106, 101.38);
 const TNX_CLOSES = series(3.8, 4.9, 4.4, 140, 70);
 const SPY_CLOSES = series(560, 700, 735.7, 140, 70);
 const QQQ_CLOSES = series(470, 620, 588.0, 140, 70);
+// 波动率走 Yahoo 日线：最后一根收盘即现值
+const VIX_CLOSES = series(15, 24, 18.89, 22, 11);
+const VXN_CLOSES = series(20, 36, 30.91, 22, 11);
 
 const treasuryXml = `<?xml version="1.0"?><feed>
 <entry><content><m:properties>
@@ -76,11 +79,6 @@ globalThis.fetch = async (input, init) => {
     // chart 数据走 __INVEST_CHART_PROVIDER__ 注入；这里仅兜底 PE quoteSummary
     if (url.includes("quoteSummary")) return jsonResponse({ quoteSummary: { result: [{ summaryDetail: { trailingPE: { raw: 30.5 }, forwardPE: { raw: 28.1 } } }] } });
     return jsonResponse({});
-  }
-  if (url.includes("cboe.com")) {
-    const sym = url.includes("_VXN") ? "VXN" : "VIX";
-    const price = sym === "VXN" ? 30.91 : 18.89;
-    return jsonResponse({ data: { symbol: sym, current_price: price, price_change: 0.26, price_change_percent: 1.38, open: price - 0.2, high: price + 0.3, low: price - 0.4, last_trade_time: "2026-06-25T20:00:00Z" }, timestamp: "2026-06-25T20:00:00Z" });
   }
   if (url.includes("home.treasury.gov")) return textResponse(treasuryXml);
   if (url.includes("dataviz.cnn.io")) return jsonResponse({ fear_and_greed: { score: 25.54, rating: "fear", timestamp: now } });
@@ -125,7 +123,9 @@ const CLOSES = {
   "DX-Y.NYB": DXY_CLOSES,
   "^TNX": TNX_CLOSES,
   SPY: SPY_CLOSES,
-  QQQ: QQQ_CLOSES
+  QQQ: QQQ_CLOSES,
+  "^VIX": VIX_CLOSES,
+  "^VXN": VXN_CLOSES
 };
 globalThis.__INVEST_CHART_PROVIDER__ = async (symbol) => {
   if (yahooDown) throw new Error(`${symbol} simulated 429`);
