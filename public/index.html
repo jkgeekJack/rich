@@ -86,6 +86,26 @@
         </div>
       </header>
 
+      <section class="subscribe" aria-label="订阅每日定投建议">
+        <div class="subscribe-copy">
+          <strong>每晚 8 点，让你的 AI 读完这页再告诉你怎么投</strong>
+          <span>粘贴到 Claude Code、Gemini、WorkBuddy 或豆包工作，它会自己建好每日定时任务。</span>
+        </div>
+        <div class="subscribe-actions">
+          <button class="subscribe-button" id="subscribeButton" type="button">一键复制订阅 Prompt</button>
+          <button
+            class="subscribe-help"
+            id="subscribeHelp"
+            type="button"
+            aria-haspopup="dialog"
+            aria-label="怎么用：查看粘贴指引和完整 Prompt"
+            title="怎么用？"
+          >
+            ?
+          </button>
+        </div>
+      </section>
+
       <section class="grid" id="dashboardGrid" aria-live="polite">
         <article class="card loading-card skeleton-card" role="status">正在获取实时市场数据</article>
         <article class="card loading-card skeleton-card" aria-hidden="true"></article>
@@ -325,6 +345,65 @@
         }
       </script>
     </main>
+
+    <dialog class="subscribe-dialog" id="subscribeDialog" aria-labelledby="subscribeDialogTitle">
+      <div class="subscribe-dialog-head">
+        <h2 id="subscribeDialogTitle">订阅每日定投建议</h2>
+        <button class="subscribe-close" type="button" data-subscribe-close aria-label="关闭">×</button>
+      </div>
+      <p class="subscribe-status" id="subscribeStatus" role="status" hidden></p>
+
+      <ol class="subscribe-steps">
+        <li><b>复制 Prompt</b><span>点页面顶部的「一键复制订阅 Prompt」，或本窗口下方的「复制 Prompt」。</span></li>
+        <li><b>粘贴到任意一个 AI 工具并发送</b><span>下面四个都可以，选你平时在用的。</span></li>
+        <li><b>每晚 20:00 收到建议</b><span>它会先建好定时任务，并马上跑一次给你看效果。</span></li>
+      </ol>
+
+      <ul class="subscribe-tools">
+        <li>
+          <a href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a>
+          <span>粘贴到终端或桌面端，它会建云端定时任务。云端环境默认限制联网，需把 rich.jkgeekjk.xyz 加进 Allowed domains。</span>
+        </li>
+        <li>
+          <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+          <span>粘贴到网页版或 App 的对话框。定时功能需要 Google AI Pro / Ultra 订阅。</span>
+        </li>
+        <li>
+          <a href="https://www.workbuddy.ai/" target="_blank" rel="noopener">WorkBuddy</a>
+          <span>粘贴到对话框，或在侧边栏「自动化」里新建。到点时电脑要开着、WorkBuddy 在运行。</span>
+        </li>
+        <li>
+          <a href="https://www.doubao.com/work" target="_blank" rel="noopener">豆包工作</a>
+          <span>粘贴到桌面端的对话框；手机豆包 App 切到「任务」模式也可以。</span>
+        </li>
+      </ul>
+
+      <div class="subscribe-prompt-head">
+        <b>订阅 Prompt</b>
+        <button class="subscribe-copy-again" id="subscribeCopyAgain" type="button">复制 Prompt</button>
+      </div>
+      <pre class="subscribe-prompt" id="subscribePrompt" tabindex="0">请帮我创建一个定时任务，名称「Rich 每日定投建议」，每天 20:00（北京时间）自动执行一次。
+
+每次执行按下面的步骤做：
+1. 读取 https://rich.jkgeekjk.xyz/api/brief（纯文本，当天的市场情绪快照）。读不到就改读 https://rich.jkgeekjk.xyz/api/sentiment（JSON，同一份数据）。两个都读不到，就直接告诉我「今日数据获取失败」和失败原因（如果是网络白名单拦截，告诉我需要把 rich.jkgeekjk.xyz 加进允许访问的域名），不要凭记忆或搜索结果补数字。
+2. 只依据读到的数据，用中文写一份 300 字以内的简报发给我，格式固定为：
+   【一句话结论】今天市场情绪偏恐惧 / 中性 / 贪婪，定投该加码 / 照常 / 放缓。
+   【分项建议】标普500、纳指100、比特币、A股（沪深300）各一行：操作建议 + 依据的指标读数。
+   【今日异常】只列出现异常的信号，例如回撤超过 10%、RSI 超买或超卖、VIX 进入恐慌区间、恐惧贪婪指数到极端值、某个数据源缺失；没有就写「无」。
+3. 快照里有「快照时间」，如果它距离现在超过 24 小时，在简报开头注明「数据可能已过期」。
+4. 简报最后一行固定写：数据来自 rich.jkgeekjk.xyz，仅供研究参考，不构成投资建议。
+
+现在请做两件事：
+① 把这个定时任务创建好，并告诉我是否创建成功、之后在哪里查看和关闭它；
+② 马上执行一次，让我先看看效果。
+如果你当前的环境不支持定时任务，就只执行一次，并告诉我怎样开启定时功能。</pre>
+
+      <p class="subscribe-note">
+        想换时间，粘贴后把 20:00 改掉即可。建议由你的 AI 依据本站数据生成，仅供研究参考，不构成投资建议。
+      </p>
+    </dialog>
+
+    <div class="subscribe-toast" id="subscribeToast" role="status" aria-live="polite" hidden></div>
 
     <script src="/app.js" type="module"></script>
   </body>

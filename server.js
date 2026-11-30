@@ -147,6 +147,16 @@ app.get("/api/sentiment", async (request, response) => {
   response.status(status).json(snapshot);
 });
 
+// 给订阅用的 AI 助手读的纯文本快照：同一份 /api/sentiment 数据，去掉折线序列，
+// 只留读数、当前分档和站内操作提示（约 1.5KB，/api/sentiment 约 30KB）。
+// 不带 stale-while-revalidate：这个地址每天只在订阅时刻被读一次，带上的话边缘会先吐出昨天的缓存。
+app.get("/api/brief", async (_request, response) => {
+  const snapshot = await loadSentimentSnapshot("1y");
+  const status = snapshot.status === "offline" ? 502 : 200;
+  response.setHeader("Cache-Control", status === 200 ? "public, max-age=60, s-maxage=300" : "no-store");
+  response.status(status).type("text/plain; charset=utf-8").send(buildBriefText(snapshot));
+});
+
 app.get("/api/stream", async (request, response) => {
   response.setHeader("Content-Type", "text/event-stream");
   response.setHeader("Cache-Control", "no-cache");
@@ -1381,6 +1391,123 @@ function buildStrategyItem(key, label, rsi) {
     detail: typeof value === "number" ? `${label} RSI ${value.toFixed(1)} · ${state}` : `${label} RSI · 实时源不可用`,
     isLive: Boolean(rsi?.isLive)
   };
+}
+
+// ---------- /api/brief：把快照压成 AI 助手可直接阅读的 Markdown 文本 ----------
+
+function briefNumber(value, digits = 2) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })
+    : null;
+}
+
+function briefSigned(value, digits = 2, unit = "%") {
+  return typeof value === "number" && Number.isFinite(value)
+    ? `${value >= 0 ? "+" : ""}${value.toFixed(digits)}${unit}`
+    : null;
+}
+
+// 回填的旧值（stale）照常输出但标注出来；彻底没有数据的写「暂无数据」。
+function briefLine(label, card, parts) {
+  if (!card || typeof card.value !== "number") return `- ${label}：暂无数据`;
+  const text = parts.filter(Boolean).join("｜");
+  return `- ${label}：${text}${card.stale ? "｜（数据源暂时失败，此为上一次成功读数）" : ""}`;
+}
+
+function briefIndexLine(label, card) {
+  const rank = (value, rankLabel) =>
+    typeof value === "number" ? `（${rankLabel || "10Y分位"} ${value.toFixed(1)}%）` : "";
+  return briefLine(label, card, [
+    `${briefNumber(card?.value)}，日涨跌 ${briefSigned(card?.changePercent) ?? "--"}（${String(card?.subtitle ?? "").split(" · ")[1] ?? "最新"}）`,
+    typeof card?.drawdown === "number"
+      ? `近1年回撤 ${card.drawdown.toFixed(2)}%${card.drawdownAlert ? "（已超过10%，站内提示加仓）" : ""}`
+      : null,
+    typeof card?.pe === "number" ? `PE ${card.pe.toFixed(1)}${rank(card.peRank, card.peRankLabel)}` : null,
+    typeof card?.forwardPe === "number"
+      ? `Forward PE ${card.forwardPe.toFixed(1)}${rank(card.forwardRank, card.forwardRankLabel)}`
+      : null
+  ]);
+}
+
+function briefBandLine(label, card, digits = 1) {
+  const row = card?.rows?.[card.active];
+  return briefLine(label, card, [
+    briefNumber(card?.value, digits),
+    row ? `当前分档 ${row.range} ${row.mood}` : null,
+    row ? `站内提示：${row.action}` : null
+  ]);
+}
+
+function briefTrendLine(label, card, { prefix = "", suffix = "", digits = 2, basis = false } = {}) {
+  return briefLine(label, card, [
+    `${prefix}${briefNumber(card?.value, digits)}${suffix}，${
+      basis
+        ? `日变动 ${briefSigned(card?.change, 2, "pp") ?? "--"}`
+        : `日涨跌 ${briefSigned(card?.changePercent) ?? "--"}`
+    }`
+  ]);
+}
+
+function briefTimestamp(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "未知";
+  const text = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Shanghai",
+    dateStyle: "short",
+    timeStyle: "short"
+  }).format(date);
+  return `${text} 北京时间`;
+}
+
+function buildBriefText(snapshot) {
+  const cards = snapshot.cards ?? {};
+  const statusText = {
+    live: "全部数据源正常",
+    partial: "部分数据源缺失",
+    stale: "数据源全部失败，以下为缓存旧值",
+    offline: "数据源全部失败"
+  };
+  const ashare = cards.ashareValue;
+  const strategyLabels = { sp: "标普500", ndx: "纳指100", btc: "比特币", ashare: "A股（沪深300）" };
+  const lines = [
+    "# Rich 市场情绪快照（供 AI 助手读取）",
+    `快照时间：${briefTimestamp(snapshot.cache?.storedAt ?? snapshot.generatedAt)}｜数据状态：${statusText[snapshot.status] ?? snapshot.status}`,
+    "完整仪表盘：https://rich.jkgeekjk.xyz/",
+    "读数说明：美股行情为最近一个交易日收盘；PE 分位越高代表估值越贵；「站内提示」是仪表盘按固定分档给出的操作提示。",
+    "",
+    "## 美股指数",
+    briefIndexLine("标普500", cards.sp500),
+    briefIndexLine("纳指100", cards.ndx),
+    "",
+    "## 情绪与波动",
+    briefBandLine("VIX（标普500波动率）", cards.vix, 2),
+    briefBandLine("VXN（纳指100波动率）", cards.vxn, 2),
+    briefBandLine("标普500 RSI(14)", cards.spRsi),
+    briefBandLine("纳指100 RSI(14)", cards.ndxRsi),
+    briefBandLine("CNN 恐惧与贪婪指数（0-100）", cards.fearGreed),
+    "",
+    "## 其他资产",
+    briefTrendLine("黄金（美元/盎司）", cards.gold, { prefix: "$" }),
+    briefTrendLine("十年期美债收益率", cards.treasury, { suffix: "%", basis: true }),
+    briefTrendLine("比特币", cards.btc, { prefix: "$", digits: 0 }),
+    briefBandLine("比特币 MVRV Z-Score", cards.btcMvrv, 2),
+    briefTrendLine("美元指数 DXY", cards.dollar),
+    briefLine("沪深300 股债性价比", ashare, [
+      `近3年排名前 ${briefNumber(ashare?.value)}%（数值越小性价比越高）`,
+      ashare?.pill,
+      String(ashare?.subtitle ?? "").split(" · ").slice(2).join(" · ") || null
+    ]),
+    "",
+    "## 站内定投策略（按固定规则得出）",
+    ...(snapshot.strategy ?? []).map(
+      (item) => `- ${strategyLabels[item.key] ?? item.key}：${item.action}（${item.detail}）${item.stale ? "（上一次成功读数）" : ""}`
+    )
+  ];
+  if (snapshot.failures?.length) {
+    lines.push("", "## 本次失败的数据源", ...snapshot.failures.map((item) => `- ${item.symbol}：${item.message}`));
+  }
+  lines.push("", "以上数据仅供研究参考，不构成投资建议。");
+  return `${lines.join("\n")}\n`;
 }
 
 function calculateRsi(values, period) {

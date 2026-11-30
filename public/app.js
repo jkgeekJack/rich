@@ -476,3 +476,97 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
+
+// ---------- 订阅每日定投建议：顶部按钮复制 Prompt 并弹 toast；旁边的问号打开粘贴指引 ----------
+
+const subscribeDialog = document.querySelector("#subscribeDialog");
+const subscribePrompt = document.querySelector("#subscribePrompt");
+const subscribeStatus = document.querySelector("#subscribeStatus");
+const subscribeCopyAgain = document.querySelector("#subscribeCopyAgain");
+const subscribeToast = document.querySelector("#subscribeToast");
+let subscribeToastTimer = 0;
+
+document.querySelector("#subscribeButton")?.addEventListener("click", async () => {
+  if (await copySubscribePrompt()) {
+    showSubscribeToast("已复制 Prompt，将其粘贴到 Agent 中即可订阅每日投资建议");
+    return;
+  }
+  // 自动复制失败时直接打开指引，让用户能手动复制。
+  openSubscribeDialog();
+  showSubscribeStatus(false);
+});
+
+document.querySelector("#subscribeHelp")?.addEventListener("click", openSubscribeDialog);
+
+// 关闭后清掉「已复制」提示，下次从问号打开时不会显示上一次的状态。
+subscribeDialog?.addEventListener("close", () => {
+  subscribeStatus.hidden = true;
+});
+
+subscribeCopyAgain?.addEventListener("click", async () => {
+  const copied = await copySubscribePrompt();
+  showSubscribeStatus(copied);
+  subscribeCopyAgain.textContent = copied ? "已复制 ✓" : "复制失败";
+  window.setTimeout(() => {
+    subscribeCopyAgain.textContent = "复制 Prompt";
+  }, 2000);
+});
+
+subscribeDialog?.addEventListener("click", (event) => {
+  // 点关闭按钮或弹窗外的遮罩都关闭。遮罩和弹窗内边距的点击 target 都是 dialog 本身，
+  // 所以用坐标区分，避免点到弹窗留白也被关掉。
+  const box = subscribeDialog.getBoundingClientRect();
+  const onBackdrop =
+    event.target === subscribeDialog &&
+    (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
+  if (onBackdrop || event.target.closest("[data-subscribe-close]")) subscribeDialog.close();
+});
+
+async function copySubscribePrompt() {
+  const text = subscribePrompt.textContent.trim();
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // 非 HTTPS、内嵌 WebView 等拿不到 Clipboard API 的环境，退回 execCommand。
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.style.position = "fixed";
+    helper.style.opacity = "0";
+    // 弹窗以 modal 打开后 body 其余部分不可交互，临时输入框要放进弹窗里才能被选中。
+    (subscribeDialog.open ? subscribeDialog : document.body).appendChild(helper);
+    helper.select();
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+    helper.remove();
+    return copied;
+  }
+}
+
+function openSubscribeDialog() {
+  if (subscribeDialog.open) return;
+  if (typeof subscribeDialog.showModal === "function") subscribeDialog.showModal();
+  else subscribeDialog.setAttribute("open", "");
+}
+
+function showSubscribeToast(message) {
+  subscribeToast.textContent = message;
+  subscribeToast.hidden = false;
+  window.clearTimeout(subscribeToastTimer);
+  subscribeToastTimer = window.setTimeout(() => {
+    subscribeToast.hidden = true;
+  }, 4000);
+}
+
+function showSubscribeStatus(copied) {
+  subscribeStatus.hidden = false;
+  subscribeStatus.classList.toggle("failed", !copied);
+  subscribeStatus.textContent = copied
+    ? "Prompt 已复制到剪贴板"
+    : "自动复制没成功，请点下方「复制 Prompt」，或选中下面的文字手动复制。";
+}

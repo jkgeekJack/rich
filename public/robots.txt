@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Allow: /api/brief
 Disallow: /_vercel/
 
 Sitemap: https://rich.jkgeekjk.xyz/sitemap.xml

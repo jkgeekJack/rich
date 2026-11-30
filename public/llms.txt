@@ -4,6 +4,8 @@
 
 给 agent 的抓取说明：实时数值由 JavaScript 从 /api/sentiment 渲染；页面下方的**指标释义、分档速查表与 FAQ 为静态 HTML**，无需 JavaScript 即可完整抓取。分档阈值与仪表盘同源。
 
+想直接拿当前读数：[/api/brief](https://rich.jkgeekjk.xyz/api/brief) 返回约 2KB 的纯文本快照（各指标读数、当前分档、站内定投策略、失败的数据源），与仪表盘同源，每 5 分钟更新。
+
 ## 静态内容锚点
 
 - [什么是美股市场情绪](https://rich.jkgeekjk.xyz/#what-is-sentiment): 40 字定义 + 站点定位

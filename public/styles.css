@@ -100,6 +100,330 @@ h1 {
   color: #ffffff;
 }
 
+/* ---------- 订阅每日定投建议：顶部订阅条 + 弹窗 ---------- */
+
+.subscribe {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px 24px;
+  margin-bottom: 28px;
+  padding: 18px 24px;
+  border-radius: var(--card-radius);
+  background: #101827;
+  color: #ffffff;
+}
+
+.subscribe-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.subscribe-copy strong {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.subscribe-copy span {
+  color: #b6bdc9;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.subscribe-button {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: #ffffff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.subscribe-button:hover,
+.subscribe-button:focus-visible {
+  background: #0c9471;
+}
+
+.subscribe-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.subscribe-help {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid #4b5568;
+  border-radius: 999px;
+  background: transparent;
+  color: #d5dae3;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.subscribe-help:hover,
+.subscribe-help:focus-visible {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.subscribe-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  z-index: 20;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: var(--green);
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(7, 13, 29, 0.25);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  transform: translateX(-50%);
+  animation: subscribe-toast-in 0.2s ease-out;
+}
+
+.subscribe-toast::before {
+  content: "✓ ";
+}
+
+@keyframes subscribe-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscribe-toast {
+    animation: none;
+  }
+}
+
+.subscribe-dialog {
+  width: min(100% - 24px, 640px);
+  max-height: min(100% - 24px, 760px);
+  padding: 24px 28px;
+  border: 0;
+  border-radius: var(--card-radius);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-y: auto;
+}
+
+.subscribe-dialog::backdrop {
+  background: rgba(7, 13, 29, 0.6);
+}
+
+.subscribe-dialog-head,
+.subscribe-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.subscribe-dialog h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.subscribe-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: #f1f3f6;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.subscribe-status {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #e7f7f2;
+  color: #0b7a5d;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.subscribe-status::before {
+  content: "✓ ";
+}
+
+.subscribe-status.failed {
+  background: #fdf3d3;
+  color: #7a5b00;
+}
+
+.subscribe-status.failed::before {
+  content: "";
+}
+
+.subscribe-steps {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: subscribe-step;
+}
+
+.subscribe-steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 12px;
+  counter-increment: subscribe-step;
+}
+
+.subscribe-steps li::before {
+  content: counter(subscribe-step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-numeric);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.subscribe-steps b {
+  font-size: 15px;
+  line-height: 28px;
+}
+
+.subscribe-steps span,
+.subscribe-tools span {
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.subscribe-tools {
+  display: grid;
+  gap: 0;
+  margin: 16px 0 0 40px;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+
+.subscribe-tools li {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 14px;
+}
+
+.subscribe-tools li + li {
+  border-top: 1px solid var(--soft-line);
+}
+
+.subscribe-tools a {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+  text-underline-offset: 3px;
+}
+
+.subscribe-prompt-head {
+  margin-top: 20px;
+  font-size: 15px;
+}
+
+.subscribe-copy-again {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.subscribe-prompt {
+  max-height: 200px;
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #1f2937;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+
+.subscribe-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 860px) {
+  .subscribe {
+    grid-template-columns: 1fr;
+    padding: 16px 18px;
+  }
+
+  /* 窄屏上顶部是大标题，toast 改到底部，不遮标题。 */
+  .subscribe-toast {
+    top: auto;
+    bottom: 24px;
+  }
+
+  .subscribe-copy strong {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .subscribe-dialog {
+    padding: 20px 18px;
+  }
+
+  .subscribe-tools {
+    margin-left: 0;
+  }
+
+  .subscribe-tools li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
